@@ -15,3 +15,7 @@
 Убогая походка, но на каблах стильных
 Я такой простой, что не }}} таких красивых.
 """  # noqa: D205
+
+from homework_8.dag.dag import find_cycle, topological_sort
+
+__all__ = ("find_cycle", "topological_sort")
