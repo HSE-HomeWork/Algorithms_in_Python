@@ -63,7 +63,9 @@ def _build_graph_from_mask(
     mask: int,
 ) -> dict[int, list[int]]:
     """Строит неориентированный граф по битовой маске рёбер."""
-    graph = {vertex: [] for vertex in vertices}
+    graph: dict[int, list[int]] = {
+        vertex: [] for vertex in vertices
+    }
 
     for index, (left, right) in enumerate(edges):
         if mask & (1 << index):
