@@ -1,4 +1,4 @@
-"""Ура импортируемся."""
+"""Импортируемся."""
 
 from homework_8.graph.graph import find_components_of_connection
 
