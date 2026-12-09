@@ -12,6 +12,25 @@ MIN_CYCLE_LENGTH = 2
 Graph = dict[Hashable, list[Hashable]]
 
 
+def get_positions(
+    order: list[Hashable],
+) -> dict[Hashable, int]:
+    """Создаёт отображение вершин на их позиции."""
+    return {vertex: index for index, vertex in enumerate(order)}
+
+
+def has_valid_edges(
+    graph: Graph,
+    positions: dict[Hashable, int],
+) -> bool:
+    """Проверяет соблюдение порядка для всех рёбер."""
+    return all(
+        positions[source] < positions[target]
+        for source, neighbors in graph.items()
+        for target in neighbors
+    )
+
+
 def assert_valid_order(
     graph: Graph,
     order: list[Hashable] | None,
@@ -22,13 +41,7 @@ def assert_valid_order(
     vertices = set(graph).union(*graph.values())
     assert len(order) == len(vertices)
     assert set(order) == vertices
-
-    positions = {vertex: i for i, vertex in enumerate(order)}
-    assert all(
-        positions[source] < positions[target]
-        for source, neighbors in graph.items()
-        for target in neighbors
-    )
+    assert has_valid_edges(graph, get_positions(order))
 
 
 def assert_valid_cycle(
