@@ -27,22 +27,50 @@ def reference_bfs(
     components = []
 
     while unvisited:
-        start = unvisited.pop()
-        component = {start}
-        queue = deque([start])
-
-        while queue:
-            curr = queue.popleft()
-
-            for neighbor in graph[curr]:
-                if neighbor in unvisited:
-                    unvisited.remove(neighbor)
-                    component.add(neighbor)
-                    queue.append(neighbor)
-
-        components.append(component)
+        start = next(iter(unvisited))
+        components.append(
+            _collect_component_bfs(graph, start, unvisited),
+        )
 
     return components
+
+
+def _collect_component_bfs(
+    graph: dict[int, list[int]],
+    start: int,
+    unvisited: set[int],
+) -> set[int]:
+    """Собирает одну компоненту связности с помощью BFS."""
+    component = {start}
+    queue = deque([start])
+    unvisited.remove(start)
+
+    while queue:
+        curr = queue.popleft()
+
+        for neighbor in graph[curr]:
+            if neighbor in unvisited:
+                unvisited.remove(neighbor)
+                component.add(neighbor)
+                queue.append(neighbor)
+
+    return component
+
+
+def _build_graph_from_mask(
+    vertices: range,
+    edges: list[tuple[int, int]],
+    mask: int,
+) -> dict[int, list[int]]:
+    """Строит неориентированный граф по битовой маске рёбер."""
+    graph = {vertex: [] for vertex in vertices}
+
+    for index, (left, right) in enumerate(edges):
+        if mask & (1 << index):
+            graph[left].append(right)
+            graph[right].append(left)
+
+    return graph
 
 
 @pytest.mark.parametrize(
@@ -66,7 +94,12 @@ def reference_bfs(
             id="linear-chain",
         ),
         pytest.param(
-            {0: [1, 2, 3], 1: [0], 2: [0], 3: [0]},
+            {
+                0: [1, 2, 3],
+                1: [0],
+                2: [0],
+                3: [0],
+            },
             [[0, 1, 2, 3]],
             id="star",
         ),
@@ -76,7 +109,12 @@ def reference_bfs(
             id="cycle",
         ),
         pytest.param(
-            {0: [1, 2], 1: [0, 2], 2: [0, 1, 3], 3: [2]},
+            {
+                0: [1, 2],
+                1: [0, 2],
+                2: [0, 1, 3],
+                3: [2],
+            },
             [[0, 1, 2, 3]],
             id="cycle-with-tail",
         ),
@@ -86,7 +124,13 @@ def reference_bfs(
             id="two-components",
         ),
         pytest.param(
-            {0: [1], 2: [3], 1: [0], 4: [], 3: [2]},
+            {
+                0: [1],
+                2: [3],
+                1: [0],
+                4: [],
+                3: [2],
+            },
             [[0, 1], [2, 3], [4]],
             id="interleaved-components",
         ),
@@ -139,7 +183,12 @@ def test_find_components(
 
 def test_graph_is_not_modified() -> None:
     """Проверяет, что поиск не изменяет входной граф."""
-    graph = {0: [1, 2], 1: [0], 2: [0], 3: []}
+    graph = {
+        0: [1, 2],
+        1: [0],
+        2: [0],
+        3: [],
+    }
     original = deepcopy(graph)
 
     find_components_of_connection(graph)
@@ -153,18 +202,9 @@ def test_all_simple_graphs_with_five_vertices() -> None:
     edges = list(combinations(vertices, 2))
 
     for mask in range(1 << len(edges)):
-        graph: dict[int, list[int]] = {
-            vertex: [] for vertex in vertices
-        }
-
-        for index, (left, right) in enumerate(edges):
-            if mask & (1 << index):
-                graph[left].append(right)
-                graph[right].append(left)
-
-        actual = find_components_of_connection(graph)
-        expected = reference_bfs(graph)
-
-        assert normalize(actual) == normalize(expected), (
+        graph = _build_graph_from_mask(vertices, edges, mask)
+        assert normalize(
+            find_components_of_connection(graph)
+        ) == normalize(reference_bfs(graph)), (
             f"Failed for edge mask: {mask}"
         )
