@@ -19,17 +19,16 @@ def assert_valid_order(
     """Проверяет корректность топологического порядка."""
     assert order is not None
 
-    vertices = set(graph)
-    for neighbors in graph.values():
-        vertices.update(neighbors)
-
+    vertices = set(graph).union(*graph.values())
     assert len(order) == len(vertices)
     assert set(order) == vertices
 
     positions = {vertex: i for i, vertex in enumerate(order)}
-    for source, neighbors in graph.items():
-        for neighbor in neighbors:
-            assert positions[source] < positions[neighbor]
+    assert all(
+        positions[source] < positions[target]
+        for source, neighbors in graph.items()
+        for target in neighbors
+    )
 
 
 def assert_valid_cycle(
