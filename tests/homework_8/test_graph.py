@@ -40,7 +40,7 @@ def _collect_component_bfs(
     start: int,
     unvisited: set[int],
 ) -> set[int]:
-    """Собирает одну компоненту связности с помощью BFS."""
+    """Собирает одну компоненту связности через BFS."""
     component = {start}
     queue = deque([start])
     unvisited.remove(start)
